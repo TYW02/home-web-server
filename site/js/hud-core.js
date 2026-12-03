@@ -47,9 +47,21 @@ document.addEventListener('DOMContentLoaded', () => {
   // 3. Build & Inject Quick-Jump Command Palette (requires SITE_MAP)
   if (typeof SITE_MAP === 'undefined') return;
 
-  const allPages = SITE_MAP.flatMap(group =>
-    group.pages.map(page => ({ ...page, folder: group.folder }))
-  );
+  const allPages = SITE_MAP.flatMap(group => {
+    const directPages = (group.pages || []).map(page => ({
+      ...page,
+      folder: group.folder
+    }));
+
+    const nestedPages = (group.subfolders || []).flatMap(sub =>
+      (sub.pages || []).map(page => ({
+        ...page,
+        folder: `${group.folder} > ${sub.name}/`
+      }))
+    );
+
+    return [...directPages, ...nestedPages];
+  });
 
   const modal = document.createElement('div');
   modal.id = 'quickJumpModal';

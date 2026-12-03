@@ -10,7 +10,7 @@
 <body data-root="">
 
   <div class="hud-wrapper">
-    <!-- TOP TELEMETRY BAR (Nav & Ctrl+K injected automatically by hud-core.js) -->
+    <!-- TOP TELEMETRY BAR -->
     <header class="hud-panel top-bar mono">
       <div class="sys-id">
         <span class="pulse-beacon"></span>
@@ -26,12 +26,12 @@
       <div>
         <div class="eyebrow mono">// FILE_SYSTEM_INDEX</div>
         <h1>Hosted Folders &amp; Pages</h1>
-        <p>Visual manifest of all active routes on this Raspberry Pi node. Press <strong class="mono">Ctrl+K</strong> anywhere to quick-jump.</p>
+        <p>Click any subfolder drawer to inspect nested files, or press <strong class="mono">Ctrl+K</strong> anywhere to quick-jump.</p>
       </div>
-      <input type="text" id="dirFilter" class="dir-filter-input mono" placeholder="Filter folders or filenames..." aria-label="Filter directory" />
+      <input type="text" id="dirFilter" class="dir-filter-input mono" placeholder="Filter folders, subfolders, or files..." aria-label="Filter directory" />
     </section>
 
-    <!-- DYNAMIC FOLDER & PAGE TREE -->
+    <!-- DYNAMIC FOLDER & SUBFOLDER TREE -->
     <main id="directoryContainer" style="display: flex; flex-direction: column; gap: 2rem;"></main>
   </div>
 
@@ -48,51 +48,119 @@
       const filterInput = document.getElementById('dirFilter');
       const nodeCountEl = document.getElementById('nodeCount');
 
+      function matchesQuery(page, extraText, q) {
+        if (!q) return true;
+        return (
+          page.name.toLowerCase().includes(q) ||
+          page.path.toLowerCase().includes(q) ||
+          page.tag.toLowerCase().includes(q) ||
+          extraText.toLowerCase().includes(q)
+        );
+      }
+
+      function renderPageCard(page) {
+        return `
+          <a href="${page.path}" class="hud-panel page-card">
+            <div>
+              <div class="page-card-top mono">
+                <span class="page-badge">${page.tag}</span>
+                <span class="page-filename">${page.path}</span>
+              </div>
+              <h3>${page.name}</h3>
+              <p>${page.desc}</p>
+            </div>
+            <div class="page-card-footer mono">
+              <span>STATUS: ONLINE</span>
+              <span>OPEN NODE &rarr;</span>
+            </div>
+          </a>
+        `;
+      }
+
       function renderDirectory(query = '') {
         container.innerHTML = '';
         const q = query.trim().toLowerCase();
         let totalVisible = 0;
 
         SITE_MAP.forEach(group => {
-          const matchingPages = group.pages.filter(p =>
-            p.name.toLowerCase().includes(q) ||
-            p.path.toLowerCase().includes(q) ||
-            p.tag.toLowerCase().includes(q) ||
-            group.folder.toLowerCase().includes(q)
+          const directPages = (group.pages || []).filter(p =>
+            matchesQuery(p, group.folder, q)
           );
 
-          if (matchingPages.length === 0) return;
-          totalVisible += matchingPages.length;
+          const matchingSubfolders = (group.subfolders || [])
+            .map(sub => {
+              const subMatchesName = sub.name.toLowerCase().includes(q) || sub.path.toLowerCase().includes(q);
+              const filteredSubPages = (sub.pages || []).filter(p =>
+                subMatchesName || matchesQuery(p, `${group.folder} ${sub.name}`, q)
+              );
+              return { ...sub, pages: filteredSubPages };
+            })
+            .filter(sub => sub.pages.length > 0);
+
+          const sectionFileCount =
+            directPages.length +
+            matchingSubfolders.reduce((sum, sub) => sum + sub.pages.length, 0);
+
+          if (sectionFileCount === 0) return;
+          totalVisible += sectionFileCount;
 
           const section = document.createElement('section');
           section.className = 'folder-section';
 
-          section.innerHTML = `
+          // 1. Parent Folder Banner
+          let html = `
             <div class="folder-banner mono">
               <span class="folder-title">📁 ${group.folder}</span>
-              <span class="folder-meta">${group.folderDesc} (${matchingPages.length} ${matchingPages.length === 1 ? 'file' : 'files'})</span>
-            </div>
-            <div class="page-grid">
-              ${matchingPages.map(page => `
-                <a href="${page.path}" class="hud-panel page-card">
-                  <div>
-                    <div class="page-card-top mono">
-                      <span class="page-badge">${page.tag}</span>
-                      <span class="page-filename">${page.path}</span>
-                    </div>
-                    <h3>${page.name}</h3>
-                    <p>${page.desc}</p>
-                  </div>
-                  <div class="page-card-footer mono">
-                    <span>STATUS: ONLINE</span>
-                    <span>OPEN NODE &rarr;</span>
-                  </div>
-                </a>
-              `).join('')}
+              <span class="folder-meta">${group.folderDesc} (${sectionFileCount} ${sectionFileCount === 1 ? 'file' : 'files'})</span>
             </div>
           `;
 
+          // 2. Direct Files in Parent Folder
+          if (directPages.length > 0) {
+            html += `<div class="page-grid">${directPages.map(renderPageCard).join('')}</div>`;
+          }
+
+          // 3. Collapsible Subfolder Drawers
+          if (matchingSubfolders.length > 0) {
+            html += `<div class="subfolder-list">`;
+            matchingSubfolders.forEach(sub => {
+              // Automatically expand drawer when user is actively filtering
+              const isOpen = q.length > 0 ? 'open' : '';
+              html += `
+                <div class="subfolder-drawer ${isOpen}">
+                  <button type="button" class="subfolder-toggle mono" aria-expanded="${q.length > 0}">
+                    <div class="subfolder-left">
+                      <span class="subfolder-chevron">&gt;</span>
+                      <span class="subfolder-name">📂 ${sub.name}/</span>
+                      <span class="subfolder-path">${sub.desc}</span>
+                    </div>
+                    <div class="subfolder-right">
+                      <span class="subfolder-count">${sub.pages.length} ${sub.pages.length === 1 ? 'FILE' : 'FILES'}</span>
+                      <span>[CLICK TO EXPAND]</span>
+                    </div>
+                  </button>
+                  <div class="subfolder-content">
+                    <div class="page-grid">
+                      ${sub.pages.map(renderPageCard).join('')}
+                    </div>
+                  </div>
+                </div>
+              `;
+            });
+            html += `</div>`;
+          }
+
+          section.innerHTML = html;
           container.appendChild(section);
+        });
+
+        // Attach click handlers to all subfolder drawers
+        container.querySelectorAll('.subfolder-toggle').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const drawer = btn.closest('.subfolder-drawer');
+            const nowOpen = drawer.classList.toggle('open');
+            btn.setAttribute('aria-expanded', nowOpen);
+          });
         });
 
         nodeCountEl.textContent = `NODES INDEXED: ${totalVisible}`;

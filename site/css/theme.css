@@ -1,0 +1,332 @@
+/* =========================================
+   1. TACTICAL HUD VARIABLES
+   ========================================= */
+:root {
+  --bg-obsidian: #080A0F;
+  --panel-bg: #10141D;
+  --panel-hover: #151B27;
+  --geass-crimson: #E6004C;
+  --geass-glow: rgba(230, 0, 76, 0.35);
+  --telemetry-cyan: #00E5FF;
+  --cyan-glow: rgba(0, 229, 255, 0.25);
+  --text-main: #E6EDF3;
+  --text-muted: #7D8590;
+  --border-dim: rgba(255, 255, 255, 0.08);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--bg-obsidian);
+  color: var(--text-main);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.5rem;
+  background-image: 
+    linear-gradient(rgba(0, 229, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 229, 255, 0.03) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.mono {
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+}
+
+/* =========================================
+   2. LAYOUT & HUD PANEL STYLING
+   ========================================= */
+.hud-wrapper {
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.hud-panel {
+  background-color: var(--panel-bg);
+  border: 1px solid var(--border-dim);
+  position: relative;
+  padding: 1.5rem;
+}
+
+.hud-panel::before,
+.hud-panel::after {
+  content: "";
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  pointer-events: none;
+}
+
+.hud-panel::before {
+  top: -1px;
+  left: -1px;
+  border-top: 2px solid var(--telemetry-cyan);
+  border-left: 2px solid var(--telemetry-cyan);
+}
+
+.hud-panel::after {
+  bottom: -1px;
+  right: -1px;
+  border-bottom: 2px solid var(--geass-crimson);
+  border-right: 2px solid var(--geass-crimson);
+}
+
+/* =========================================
+   3. TOP TELEMETRY BAR
+   ========================================= */
+.top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 0.85rem 1.25rem;
+  border-left: 3px solid var(--geass-crimson);
+}
+
+.sys-id {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+}
+
+.pulse-beacon {
+  width: 8px;
+  height: 8px;
+  background-color: var(--geass-crimson);
+  box-shadow: 0 0 8px var(--geass-crimson);
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.85); }
+}
+
+.telemetry-metrics {
+  display: flex;
+  gap: 1.5rem;
+  font-size: 0.8rem;
+  color: var(--telemetry-cyan);
+}
+
+/* =========================================
+   4. SHARED BUTTONS & TYPOGRAPHY
+   ========================================= */
+.eyebrow {
+  color: var(--geass-crimson);
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin-bottom: 0.5rem;
+}
+
+.hud-btn {
+  background: rgba(0, 229, 255, 0.06);
+  border: 1px solid rgba(0, 229, 255, 0.3);
+  color: var(--telemetry-cyan);
+  padding: 0.55rem 1rem;
+  font-size: 0.82rem;
+  text-decoration: none;
+  letter-spacing: 0.06em;
+  transition: all 0.2s ease;
+  cursor: pointer;
+  display: inline-block;
+}
+
+.hud-btn:hover {
+  background: rgba(0, 229, 255, 0.16);
+  box-shadow: 0 0 12px var(--cyan-glow);
+}
+
+.hud-btn.crimson {
+  background: rgba(230, 0, 76, 0.1);
+  border-color: rgba(230, 0, 76, 0.45);
+  color: #FF4D88;
+}
+
+.hud-btn.crimson:hover {
+  background: rgba(230, 0, 76, 0.22);
+  box-shadow: 0 0 12px var(--geass-glow);
+}
+
+/* =========================================
+   5. FOOTER
+   ========================================= */
+footer {
+  max-width: 960px;
+  width: 100%;
+  margin: 1.5rem auto 0;
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* =========================================
+   6. GLOBAL NAV & CTRL+K QUICK-JUMP PALETTE
+   ========================================= */
+.hud-nav-controls {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-size: 0.8rem;
+}
+
+.nav-link {
+  color: var(--text-muted);
+  text-decoration: none;
+  letter-spacing: 0.06em;
+  transition: color 0.2s ease;
+}
+
+.nav-link:hover {
+  color: var(--telemetry-cyan);
+}
+
+.palette-trigger {
+  background: rgba(230, 0, 76, 0.12);
+  border: 1px solid rgba(230, 0, 76, 0.45);
+  color: #FF4D88;
+  padding: 0.3rem 0.65rem;
+  font-size: 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.palette-trigger:hover {
+  background: rgba(230, 0, 76, 0.25);
+  box-shadow: 0 0 10px var(--geass-glow);
+}
+
+.palette-trigger kbd {
+  background: rgba(0, 0, 0, 0.4);
+  padding: 0.1rem 0.35rem;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  font-size: 0.68rem;
+  color: var(--text-main);
+}
+
+/* Modal Backdrop & Box */
+.palette-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 7, 11, 0.82);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 12vh;
+  z-index: 999;
+}
+
+.palette-backdrop.hidden {
+  display: none;
+}
+
+.palette-box {
+  width: 92%;
+  max-width: 580px;
+  padding: 1.25rem;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75), 0 0 25px rgba(0, 229, 255, 0.12);
+}
+
+.palette-header,
+.palette-footer {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.palette-header {
+  margin-bottom: 0.75rem;
+}
+
+.palette-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  border-bottom: 1px solid var(--telemetry-cyan);
+  padding-bottom: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+#paletteSearch {
+  background: transparent;
+  border: none;
+  color: var(--text-main);
+  width: 100%;
+  font-size: 0.95rem;
+  outline: none;
+}
+
+.palette-results {
+  list-style: none;
+  max-height: 260px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-bottom: 0.75rem;
+}
+
+.palette-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid transparent;
+  cursor: pointer;
+  gap: 1rem;
+}
+
+.palette-item.selected {
+  background: rgba(0, 229, 255, 0.1);
+  border-color: rgba(0, 229, 255, 0.35);
+}
+
+.palette-item-main {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.palette-tag {
+  color: var(--geass-crimson);
+  font-size: 0.72rem;
+}
+
+.palette-name {
+  color: var(--text-main);
+  font-size: 0.88rem;
+}
+
+.palette-path {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.palette-empty {
+  padding: 1rem;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}

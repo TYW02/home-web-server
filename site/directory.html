@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SYSTEM DIRECTORY // PI-NODE</title>
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/directory.css" />
+</head>
+<body data-root="">
+
+  <div class="hud-wrapper">
+    <!-- TOP TELEMETRY BAR (Nav & Ctrl+K injected automatically by hud-core.js) -->
+    <header class="hud-panel top-bar mono">
+      <div class="sys-id">
+        <span class="pulse-beacon"></span>
+        <span>FRAME_OS // DIRECTORY_MAP</span>
+      </div>
+      <div class="telemetry-metrics">
+        <span id="clockReadout">SYS_TIME: 00:00:00</span>
+      </div>
+    </header>
+
+    <!-- DIRECTORY HEADER & LIVE FILTER -->
+    <section class="hud-panel dir-header">
+      <div>
+        <div class="eyebrow mono">// FILE_SYSTEM_INDEX</div>
+        <h1>Hosted Folders &amp; Pages</h1>
+        <p>Visual manifest of all active routes on this Raspberry Pi node. Press <strong class="mono">Ctrl+K</strong> anywhere to quick-jump.</p>
+      </div>
+      <input type="text" id="dirFilter" class="dir-filter-input mono" placeholder="Filter folders or filenames..." aria-label="Filter directory" />
+    </section>
+
+    <!-- DYNAMIC FOLDER & PAGE TREE -->
+    <main id="directoryContainer" style="display: flex; flex-direction: column; gap: 2rem;"></main>
+  </div>
+
+  <footer class="mono">
+    <span>HOST: RASPBERRY PI HTTP SERVER</span>
+    <span id="nodeCount">NODES INDEXED: 0</span>
+  </footer>
+
+  <script src="js/site-map.js" defer></script>
+  <script src="js/hud-core.js" defer></script>
+  <script defer>
+    document.addEventListener('DOMContentLoaded', () => {
+      const container = document.getElementById('directoryContainer');
+      const filterInput = document.getElementById('dirFilter');
+      const nodeCountEl = document.getElementById('nodeCount');
+
+      function renderDirectory(query = '') {
+        container.innerHTML = '';
+        const q = query.trim().toLowerCase();
+        let totalVisible = 0;
+
+        SITE_MAP.forEach(group => {
+          const matchingPages = group.pages.filter(p =>
+            p.name.toLowerCase().includes(q) ||
+            p.path.toLowerCase().includes(q) ||
+            p.tag.toLowerCase().includes(q) ||
+            group.folder.toLowerCase().includes(q)
+          );
+
+          if (matchingPages.length === 0) return;
+          totalVisible += matchingPages.length;
+
+          const section = document.createElement('section');
+          section.className = 'folder-section';
+
+          section.innerHTML = `
+            <div class="folder-banner mono">
+              <span class="folder-title">📁 ${group.folder}</span>
+              <span class="folder-meta">${group.folderDesc} (${matchingPages.length} ${matchingPages.length === 1 ? 'file' : 'files'})</span>
+            </div>
+            <div class="page-grid">
+              ${matchingPages.map(page => `
+                <a href="${page.path}" class="hud-panel page-card">
+                  <div>
+                    <div class="page-card-top mono">
+                      <span class="page-badge">${page.tag}</span>
+                      <span class="page-filename">${page.path}</span>
+                    </div>
+                    <h3>${page.name}</h3>
+                    <p>${page.desc}</p>
+                  </div>
+                  <div class="page-card-footer mono">
+                    <span>STATUS: ONLINE</span>
+                    <span>OPEN NODE &rarr;</span>
+                  </div>
+                </a>
+              `).join('')}
+            </div>
+          `;
+
+          container.appendChild(section);
+        });
+
+        nodeCountEl.textContent = `NODES INDEXED: ${totalVisible}`;
+      }
+
+      renderDirectory();
+      filterInput.addEventListener('input', (e) => renderDirectory(e.target.value));
+    });
+  </script>
+</body>
+</html>

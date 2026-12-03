@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KNIGHTMARE-OS // PI-NODE</title>
+  
+  <!-- Shared & Page-Specific Styles -->
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/landing.css" />
+</head>
+<body data-root="">
+
+  <div class="hud-wrapper">
+    <!-- TOP TELEMETRY BAR -->
+    <header class="hud-panel top-bar mono">
+      <div class="sys-id">
+        <span class="pulse-beacon"></span>
+        <span>FRAME_OS // RASPBERRY_PI_NODE</span>
+      </div>
+      <div class="telemetry-metrics">
+        <span id="clockReadout">SYS_TIME: 00:00:00</span>
+        <span id="sessionReadout">UPTIME: 00:00</span>
+      </div>
+    </header>
+
+    <!-- MAIN ASYMMETRIC HERO -->
+    <section class="hero-grid">
+      <!-- Left: Personal Identity & Quick Links -->
+      <div class="hud-panel identity-panel">
+        <div>
+          <div class="eyebrow mono">// OPERATOR_PROFILE</div>
+          <h1>Command Node &amp; AI Sandbox</h1>
+          <p>
+            Lightweight HTTP server running on local ARM silicon. Built for machine learning experiments, self-hosted utilities, and tactical problem-solving.
+          </p>
+        </div>
+
+        <nav class="quick-nav mono">
+          <a href="https://github.com" target="_blank" rel="noopener" class="hud-btn">[GITHUB]</a>
+          <button type="button" class="hud-btn" data-cmd="services">[LOCAL_SERVICES]</button>
+          <button type="button" class="hud-btn crimson" data-cmd="geass">[GEASS_PROTOCOL]</button>
+        </nav>
+      </div>
+
+      <!-- Right: Rotating Geass Telemetry Reticle + Wireframe Cactus -->
+      <div class="hud-panel visual-panel">
+        <svg width="220" height="220" viewBox="0 0 220 220" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <g class="reticle-ring">
+            <circle cx="110" cy="110" r="96" stroke="rgba(0, 229, 255, 0.25)" stroke-width="1" stroke-dasharray="12 6 2 6"/>
+            <circle cx="110" cy="14" r="3" fill="#00E5FF"/>
+            <circle cx="110" cy="206" r="3" fill="#E6004C"/>
+          </g>
+
+          <g class="reticle-ring-reverse">
+            <circle cx="110" cy="110" r="78" stroke="rgba(230, 0, 76, 0.45)" stroke-width="1.2" stroke-dasharray="28 14"/>
+          </g>
+
+          <path d="M110 156L54 88L84 102L110 62L136 102L166 88L110 156Z" stroke="rgba(230, 0, 76, 0.55)" stroke-width="1.5" fill="rgba(230, 0, 76, 0.06)"/>
+
+          <!-- Wireframe Cactus Guardian -->
+          <path d="M101 142V92C101 87.0294 105.029 83 110 83C114.971 83 119 87.0294 119 92V142" stroke="#00E5FF" stroke-width="2" fill="#080A0F"/>
+          <path d="M101 118H92C89.2386 118 87 115.761 87 113V103C87 100.239 89.2386 98 92 98C94.7614 98 97 100.239 97 103V110" stroke="#00E5FF" stroke-width="2"/>
+          <path d="M119 111H128C130.761 111 133 108.761 133 106V97C133 94.2386 130.761 92 128 92C125.239 92 123 94.2386 123 97V103" stroke="#00E5FF" stroke-width="2"/>
+          <circle cx="110" cy="94" r="2" fill="#E6004C"/>
+          <circle cx="110" cy="108" r="2" fill="#00E5FF"/>
+          <circle cx="110" cy="122" r="2" fill="#00E5FF"/>
+          <line x1="88" y1="142" x2="132" y2="142" stroke="#E6004C" stroke-width="2"/>
+        </svg>
+        <div class="guardian-tag mono">UNIT // CACTUS-01 [ACTIVE]</div>
+      </div>
+    </section>
+
+    <!-- AI NEURAL COMMAND TERMINAL -->
+    <section class="hud-panel terminal-panel mono">
+      <div class="terminal-header">
+        <span>// AI_SUBSYSTEM_INTERFACE</span>
+        <span>TYPE 'help' FOR COMMANDS</span>
+      </div>
+
+      <div id="terminalOutput" class="terminal-output" aria-live="polite">
+        <div class="log-line sys">Knightmare Telemetry OS v2.6 initialized.</div>
+        <div class="log-line sys">Cactus-01 hardware guardian online. Awaiting operator input...</div>
+      </div>
+
+      <form id="terminalForm" class="terminal-input-row" autocomplete="off">
+        <span class="prompt-symbol">ZERO@PI:~$</span>
+        <input type="text" id="cmdInput" placeholder="Enter command (help, status, whoami, geass, clear)..." aria-label="Command input" />
+      </form>
+    </section>
+  </div>
+
+  <footer class="mono">
+    <span>HOST: RASPBERRY PI HTTP SERVER</span>
+    <span>ALL SYSTEMS NOMINAL</span>
+  </footer>
+
+  <!-- Modular Scripts -->
+  <script src="js/site-map.js" defer></script>
+  <script src="js/hud-core.js" defer></script>
+  <script src="js/terminal.js" defer></script>
+  <script defer>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Initialize terminal with landing-page specific commands
+      const terminal = new HudTerminal({
+        outputId: 'terminalOutput',
+        formId: 'terminalForm',
+        inputId: 'cmdInput',
+        commands: {
+          help: "Available commands: help | status | whoami | services | geass | clear",
+          status: "NODE: Raspberry Pi // TEMP: Nominal // GUARDIAN: Cactus-01 (Low-water resilient mode).",
+          whoami: "Operator: Builder of AI systems, collector of resilient flora, tactician in training.",
+          services: "Local Endpoints: [1] :8000 HTTP Web Server | [2] Configure custom port links in index.html.",
+          geass: "DIRECTIVE ACCEPTED: 'The only ones who should code are those who are prepared to debug.'"
+        }
+      });
+
+      // Bind quick-nav buttons using data-cmd attributes (no inline onclick needed)
+      document.querySelectorAll('[data-cmd]').forEach((btn) => {
+        btn.addEventListener('click', () => terminal.runQuick(btn.dataset.cmd));
+      });
+    });
+  </script>
+</body>
+</html>

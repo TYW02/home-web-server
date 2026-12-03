@@ -44,6 +44,32 @@ const SITE_MAP = [
             "desc": "Hosted HTML document (ai-systems.html)."
           }
         ]
+      },
+      {
+        "name": "database",
+        "path": "notes/database/",
+        "desc": "Database module files and notes.",
+        "pages": [
+          {
+            "name": "W1 Db & Relational Model",
+            "path": "notes/database/W1 DB & Relational Model.html",
+            "tag": "OBSIDIAN",
+            "desc": "Obsidian study note: W1 Db & Relational Model"
+          }
+        ]
+      },
+      {
+        "name": "dsa",
+        "path": "notes/dsa/",
+        "desc": "Dsa module files and notes.",
+        "pages": [
+          {
+            "name": "DSA: LISTS & ARRAYS",
+            "path": "notes/dsa/lists.html",
+            "tag": "DSA",
+            "desc": "First-principles interactive guide to Python Lists, Arrays, Two Pointers, Sliding Window, and Prefix Sums for technical interviews."
+          }
+        ]
       }
     ]
   }

@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DSA: LISTS & ARRAYS // PI-NODE</title>
+  <meta name="description" content="First-principles interactive guide to Python Lists, Arrays, Two Pointers, Sliding Window, and Prefix Sums for technical interviews." />
+  <meta name="hud-tag" content="DSA" />
+  <link rel="stylesheet" href="../../css/theme.css" />
+  <style>
+    /* Page-specific styles strictly using existing CSS variables */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+    }
+
+    .sub-card {
+      background: var(--bg-obsidian);
+      border: 1px solid var(--border-dim);
+      padding: 1rem;
+      border-radius: 4px;
+    }
+
+    .sub-card h4 {
+      margin: 0 0 0.5rem 0;
+      color: var(--telemetry-cyan);
+      font-size: 0.95rem;
+    }
+
+    .sub-card.crimson-accent h4 {
+      color: var(--geass-crimson);
+    }
+
+    .code-block {
+      background: var(--bg-obsidian);
+      border: 1px solid var(--border-dim);
+      border-left: 3px solid var(--telemetry-cyan);
+      padding: 0.85rem 1rem;
+      overflow-x: auto;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      color: var(--text-main);
+      margin: 0.75rem 0;
+      white-space: pre;
+    }
+
+    .code-block.crimson-border {
+      border-left-color: var(--geass-crimson);
+    }
+
+    .kw { color: var(--geass-crimson); font-weight: bold; }
+    .fn { color: var(--telemetry-cyan); }
+    .cm { color: var(--text-muted); font-style: italic; }
+
+    /* Interactive Memory Visualizer */
+    .mem-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 1rem 0;
+    }
+
+    .mem-cell {
+      width: 64px;
+      height: 64px;
+      background: var(--bg-obsidian);
+      border: 1px solid var(--border-dim);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+
+    .mem-cell.active {
+      border-color: var(--telemetry-cyan);
+      background: var(--panel-hover);
+      box-shadow: 0 0 8px rgba(0, 229, 255, 0.15);
+    }
+
+    .mem-cell.empty {
+      border-style: dashed;
+      opacity: 0.5;
+    }
+
+    .mem-cell.highlight-shift {
+      border-color: var(--geass-crimson);
+      background: rgba(230, 0, 76, 0.12);
+    }
+
+    .mem-addr {
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      position: absolute;
+      top: 3px;
+      left: 5px;
+    }
+
+    .mem-val {
+      font-size: 1rem;
+      font-weight: bold;
+      color: var(--text-main);
+    }
+
+    .mem-idx {
+      font-size: 0.65rem;
+      color: var(--telemetry-cyan);
+      position: absolute;
+      bottom: 3px;
+      right: 5px;
+    }
+
+    /* Algorithm Tracer */
+    .tracer-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .array-track {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin: 1.5rem 0 1rem 0;
+      padding: 1rem;
+      background: var(--bg-obsidian);
+      border: 1px solid var(--border-dim);
+      justify-content: center;
+    }
+
+    .track-node {
+      width: 56px;
+      height: 56px;
+      border: 1px solid var(--border-dim);
+      background: var(--panel-bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: all 0.2s ease;
+    }
+
+    .track-node.in-window {
+      border-color: var(--telemetry-cyan);
+      background: rgba(0, 229, 255, 0.1);
+    }
+
+    .track-node.ptr-left {
+      border-color: var(--telemetry-cyan);
+      box-shadow: 0 0 10px rgba(0, 229, 255, 0.25);
+    }
+
+    .track-node.ptr-right {
+      border-color: var(--geass-crimson);
+      box-shadow: 0 0 10px rgba(230, 0, 76, 0.25);
+    }
+
+    .track-node.ptr-both {
+      border-color: var(--geass-crimson);
+      background: rgba(230, 0, 76, 0.15);
+    }
+
+    .ptr-badge {
+      position: absolute;
+      top: -18px;
+      font-size: 0.7rem;
+      font-weight: bold;
+      padding: 1px 4px;
+      border-radius: 2px;
+    }
+
+    .ptr-badge.left {
+      color: var(--bg-obsidian);
+      background: var(--telemetry-cyan);
+    }
+
+    .ptr-badge.right {
+      color: var(--text-main);
+      background: var(--geass-crimson);
+    }
+
+    .tracer-log {
+      background: var(--bg-obsidian);
+      border: 1px solid var(--border-dim);
+      padding: 0.75rem 1rem;
+      font-size: 0.85rem;
+      color: var(--text-main);
+      min-height: 3.5rem;
+    }
+
+    /* Tabs */
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      border-bottom: 1px solid var(--border-dim);
+      padding-bottom: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .tab-btn {
+      background: var(--bg-obsidian);
+      color: var(--text-muted);
+      border: 1px solid var(--border-dim);
+      padding: 0.45rem 0.9rem;
+      cursor: pointer;
+      font-size: 0.8rem;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      color: var(--telemetry-cyan);
+      border-color: var(--telemetry-cyan);
+      background: var(--panel-hover);
+    }
+
+    .tab-pane {
+      display: none;
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    /* Quiz Styling */
+    .quiz-item {
+      background: var(--bg-obsidian);
+      border: 1px solid var(--border-dim);
+      padding: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+    }
+
+    .quiz-opt {
+      text-align: left;
+      background: var(--panel-bg);
+      border: 1px solid var(--border-dim);
+      color: var(--text-main);
+      padding: 0.6rem 0.85rem;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: all 0.15s;
+    }
+
+    .quiz-opt:hover {
+      background: var(--panel-hover);
+      border-color: var(--telemetry-cyan);
+    }
+
+    .quiz-opt.correct {
+      border-color: var(--telemetry-cyan);
+      background: rgba(0, 229, 255, 0.12);
+    }
+
+    .quiz-opt.wrong {
+      border-color: var(--geass-crimson);
+      background: rgba(230, 0, 76, 0.12);
+    }
+
+    .quiz-feedback {
+      margin-top: 0.65rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      display: none;
+    }
+
+    .badge-complexity {
+      display: inline-block;
+      padding: 0.15rem 0.45rem;
+      font-size: 0.75rem;
+      border: 1px solid var(--telemetry-cyan);
+      color: var(--telemetry-cyan);
+      margin-right: 0.4rem;
+    }
+
+    .badge-complexity.warn {
+      border-color: var(--geass-crimson);
+      color: var(--geass-crimson);
+    }
+
+    table.hud-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      margin-top: 0.75rem;
+    }
+
+    table.hud-table th, table.hud-table td {
+      border: 1px solid var(--border-dim);
+      padding: 0.6rem 0.75rem;
+      text-align: left;
+    }
+
+    table.hud-table th {
+      background: var(--bg-obsidian);
+      color: var(--telemetry-cyan);
+    }
+  </style>
+</head>
+<body data-root="../../">
+
+  <div class="hud-wrapper">
+    <!-- TOP TELEMETRY BAR (Automatically gets [HOME], [DIRECTORY], and Ctrl+K from hud-core.js) -->
+    <header class="hud-panel top-bar mono">
+      <div class="sys-id">
+        <span class="pulse-beacon"></span>
+        <span>FRAME_OS // STUDY_MODULE</span>
+      </div>
+      <div class="telemetry-metrics">
+        <span id="clockReadout">SYS_TIME: 00:00:00</span>
+        <span id="sessionReadout">SESSION: 00:00</span>
+      </div>
+    </header>
+
+    <!-- MAIN INTERACTIVE CONTENT -->
+    <main style="display: flex; flex-direction: column; gap: 1.5rem;">
+
+      <!-- MODULE HERO & FIRST PRINCIPLES -->
+      <section class="hud-panel">
+        <div class="eyebrow mono">DSA // MODULE 01 // FOUNDATIONS</div>
+        <h1 style="margin: 0.25rem 0 0.75rem 0; font-size: 1.6rem;">Lists &amp; Arrays: First Principles</h1>
+        <p style="color: var(--text-muted); line-height: 1.6; margin-bottom: 1rem;">
+          In computer memory, RAM is a giant contiguous street of numbered mailboxes. An <strong>Array</strong> is simply a block of adjacent mailboxes reserved for your data. Because every mailbox has the exact same width and sits right next to its neighbor, the CPU can jump directly to index <code>i</code> using basic arithmetic:
+        </p>
+        <div class="sub-card mono" style="border-left: 3px solid var(--telemetry-cyan); margin-bottom: 1rem;">
+          Memory_Address(i) = Base_Address + (i × Pointer_Size)
+        </div>
+        <div class="grid-2">
+          <div class="sub-card">
+            <h4 class="mono">HOW PYTHON LISTS ACTUALLY WORK</h4>
+            <p style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.5; margin: 0;">
+              A Python <code>list</code> is a <strong>dynamic array of pointers</strong>. Instead of storing raw integers or strings directly inside the contiguous slots, each slot holds a 64-bit memory address pointing to the actual Python object elsewhere on the heap. That is why a single Python list can hold mixed types (<code>[42, "hi", True]</code>) and still achieve <strong>O(1) random access</strong>.
+            </p>
+          </div>
+          <div class="sub-card crimson-accent">
+            <h4 class="mono">THE OVER-ALLOCATION SECRET</h4>
+            <p style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.5; margin: 0;">
+              If arrays are fixed-size blocks in RAM, how does <code>list.append(x)</code> work in O(1)? Python secretly allocates extra empty slots at the end (capacity &gt; length). When the block fills up, Python allocates a ~1.125x larger block, copies all pointers over in <strong>O(N)</strong>, and frees the old block. Averaged across many appends, this is <strong>Amortized O(1)</strong>.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- INTERACTIVE WIDGET 1: PYTHON DYNAMIC ARRAY MEMORY SIMULATOR -->
+      <section class="hud-panel">
+        <div class="eyebrow mono">INTERACTIVE SIMULATOR // 01</div>
+        <h2 style="margin: 0.25rem 0 0.5rem 0; font-size: 1.25rem;">Dynamic Array Memory &amp; Shifting Visualizer</h2>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem;">
+          Test how operations affect contiguous memory slots. Notice why <code>append()</code> and <code>pop()</code> at the tail are fast, whereas <code>insert(0, x)</code> or <code>pop(0)</code> forces every element to shift.
+        </p>
+
+        <div class="tracer-controls">
+          <button class="hud-btn mono" onclick="memSim.append()">+ append(val)</button>
+          <button class="hud-btn mono" onclick="memSim.popEnd()">- pop()</button>
+          <button class="hud-btn crimson mono" onclick="memSim.insertFront()">+ insert(0, val)</button>
+          <button class="hud-btn crimson mono" onclick="memSim.popFront()">- pop(0)</button>
+          <button class="hud-btn mono" onclick="memSim.reset()" style="margin-left: auto;">RESET</button>
+        </div>
+
+        <div class="mono" style="font-size: 0.8rem; color: var(--text-muted); display: flex; gap: 1.5rem; flex-wrap: wrap;">
+          <span>LENGTH (len): <strong id="memLen" style="color: var(--telemetry-cyan);">3</strong></span>
+          <span>ALLOCATED CAPACITY: <strong id="memCap" style="color: var(--text-main);">4</strong></span>
+          <span>LAST OP COST: <strong id="memCost" style="color: var(--telemetry-cyan);">O(1)</strong></span>
+        </div>
+
+        <div id="memGrid" class="mem-grid mono"></div>
+        <div id="memLog" class="tracer-log mono">Ready. Contiguous block allocated at 0x1000 with capacity 4.</div>
+
+        <table class="hud-table mono">
+          <thead>
+            <tr>
+              <th>Python Operation</th>
+              <th>Time Complexity</th>
+              <th>First-Principles Reason</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>arr[i]</code> / <code>arr[i] = x</code></td>
+              <td><span class="badge-complexity">O(1)</span></td>
+              <td>Direct pointer offset math; zero traversal needed.</td>
+            </tr>
+            <tr>
+              <td><code>arr.append(x)</code> / <code>arr.pop()</code></td>
+              <td><span class="badge-complexity">O(1)*</span></td>
+              <td>Writes/removes at the tail slot (*amortized due to occasional resize).</td>
+            </tr>
+            <tr>
+              <td><code>arr.insert(0, x)</code> / <code>arr.pop(0)</code></td>
+              <td><span class="badge-complexity warn">O(N)</span></td>
+              <td>Must shift all N elements right or left to preserve contiguity.</td>
+            </tr>
+            <tr>
+              <td><code>x in arr</code> / <code>arr.index(x)</code></td>
+              <td><span class="badge-complexity warn">O(N)</span></td>
+              <td>Unsorted elements require scanning slot by slot until found.</td>
+            </tr>
+            <tr>
+              <td><code>arr[a:b]</code> (Slicing)</td>
+              <td><span class="badge-complexity warn">O(b - a)</span></td>
+              <td>Allocates a new list and copies <code>k = b - a</code> pointers.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- CORE INTERVIEW PATTERNS (GROKKING APPROACH) -->
+      <section class="hud-panel">
+        <div class="eyebrow mono">GROKKING PATTERNS // RECOGNITION SYSTEM</div>
+        <h2 style="margin: 0.25rem 0 0.5rem 0; font-size: 1.25rem;">The 4 Core Array Interview Patterns</h2>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem;">
+          Brute-force array solutions usually rely on nested loops (<strong>O(N²)</strong>) that re-scan the same elements repeatedly. Interviews test whether you can eliminate redundant work using one of these four patterns:
+        </p>
+
+        <div class="grid-2">
+          <div class="sub-card">
+            <h4 class="mono">1. TWO POINTERS (CONVERGING / SAME-DIR)</h4>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem;">
+              <strong>How to Spot It:</strong> Input is <em>sorted</em>, or you need to find pairs/triplets, check palindromes, or partition/deduplicate an array <em>in-place</em> with O(1) extra space.
+            </p>
+            <p style="font-size: 0.85rem; color: var(--text-main); margin: 0;">
+              <strong>Core Mechanism:</strong> Place <code>left = 0</code> and <code>right = len(arr) - 1</code>. Eliminate an entire row/column of possibilities on every step.
+            </p>
+          </div>
+
+          <div class="sub-card">
+            <h4 class="mono">2. SLIDING WINDOW</h4>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem;">
+              <strong>How to Spot It:</strong> Keywords like <em>"contiguous subarray"</em>, <em>"substring"</em>, <em>"longest/shortest/max sum of size K"</em>, or <em>"at most K distinct"</em>.
+            </p>
+            <p style="font-size: 0.85rem; color: var(--text-main); margin: 0;">
+              <strong>Core Mechanism:</strong> Maintain a window <code>[left..right]</code>. Expand <code>right</code> to include new data; shrink <code>left</code> only when a constraint breaks. Each element enters and leaves once → <strong>O(N)</strong>.
+            </p>
+          </div>
+
+          <div class="sub-card">
+            <h4 class="mono">3. PREFIX SUMS</h4>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem;">
+              <strong>How to Spot It:</strong> Multiple range sum queries <code>sum(i..j)</code>, or finding subarrays summing to <code>K</code> when <em>negative numbers exist</em> (which breaks Sliding Window).
+            </p>
+            <p style="font-size: 0.85rem; color: var(--text-main); margin: 0;">
+              <strong>Core Mechanism:</strong> Precompute running totals so <code>sum(i..j) = prefix[j+1] - prefix[i]</code> in <strong>O(1)</strong>.
+            </p>
+          </div>
+
+          <div class="sub-card">
+            <h4 class="mono">4. HASH MAP COMPLEMENT / FREQUENCY</h4>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem;">
+              <strong>How to Spot It:</strong> Unsorted array where you need O(1) lookups of previously seen values (e.g., <em>"Two Sum"</em>, <em>"contains duplicate"</em>, <em>"longest consecutive sequence"</em>).
+            </p>
+            <p style="font-size: 0.85rem; color: var(--text-main); margin: 0;">
+              <strong>Core Mechanism:</strong> Trade <strong>O(N)</strong> memory (a Python <code>dict</code> or <code>set</code>) to reduce lookup time from O(N) to O(1).
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- INTERACTIVE WIDGET 2: WORKED EXAMPLES & STEP-BY-STEP ALGORITHM TRACER -->
+      <section class="hud-panel">
+        <div class="eyebrow mono">INTERACTIVE TRACER // 02</div>
+        <h2 style="margin: 0.25rem 0 0.5rem 0; font-size: 1.25rem;">Worked Examples: Step-by-Step Execution</h2>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem;">
+          Select a classic interview problem below and step through how the pointers move and why the time complexity drops from O(N²) to O(N).
+        </p>
+
+        <div class="tab-bar mono">
+          <button class="tab-btn active" onclick="tracer.selectProblem('twoSumSorted', this)">EX 1: Two Sum II (Sorted)</button>
+          <button class="tab-btn" onclick="tracer.selectProblem('slidingWindow', this)">EX 2: Longest Subarray &le; K</button>
+          <button class="tab-btn" onclick="tracer.selectProblem('productExceptSelf', this)">EX 3: Product Except Self</button>
+        </div>
+
+        <!-- Visual Track -->
+        <div class="tracer-controls">
+          <button class="hud-btn mono" onclick="tracer.prevStep()">&lt; PREV STEP</button>
+          <button class="hud-btn mono" onclick="tracer.nextStep()">NEXT STEP &gt;</button>
+          <button class="hud-btn crimson mono" onclick="tracer.reset()">RESET</button>
+          <span id="tracerStepLabel" class="mono" style="margin-left: auto; font-size: 0.85rem; color: var(--telemetry-cyan);">STEP 0 / 0</span>
+        </div>
+
+        <div id="tracerProblemHeader" class="mono" style="font-size: 0.85rem; color: var(--text-main);"></div>
+        <div id="tracerTrack" class="array-track mono"></div>
+        <div id="tracerLog" class="tracer-log mono"></div>
+
+        <!-- Code & Explanation Panes -->
+        <div id="pane-twoSumSorted" class="tab-pane active" style="margin-top: 1rem;">
+          <div class="grid-2">
+            <div>
+              <div class="mono" style="font-size: 0.8rem; color: var(--telemetry-cyan);">PYTHON SOLUTION // O(N) TIME, O(1) SPACE</div>
+              <pre class="code-block mono"><span class="kw">def</span> <span class="fn">two_sum_sorted</span>(nums: list[int], target: int) -> list[int]:
+    left, right = 0, len(nums) - 1
+    
+    <span class="kw">while</span> left &lt; right:
+        curr_sum = nums[left] + nums[right]
+        <span class="kw">if</span> curr_sum == target:
+            <span class="kw">return</span> [left, right]
+        <span class="kw">elif</span> curr_sum &lt; target:
+            left += 1   <span class="cm"># Need a larger sum</span>
+        <span class="kw">else</span>:
+            right -= 1  <span class="cm"># Need a smaller sum</span>
+            
+    <span class="kw">return</span> []</pre>
+            </div>
+            <div class="sub-card">
+              <h4 class="mono">FIRST-PRINCIPLES INTUITION</h4>
+              <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5;">
+                Because <code>nums</code> is sorted, <code>nums[left]</code> is the smallest available value and <code>nums[right]</code> is the largest.
+              </p>
+              <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 0;">
+                If <code>nums[left] + nums[right] &gt; target</code>, then pairing <code>nums[right]</code> with <em>any</em> element to the right of <code>left</code> will also be too large. Thus, <code>right</code> can never be part of the answer and is safely discarded (<code>right -= 1</code>).
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div id="pane-slidingWindow" class="tab-pane" style="margin-top: 1rem;">
+          <div class="grid-2">
+            <div>
+              <div class="mono" style="font-size: 0.8rem; color: var(--telemetry-cyan);">PYTHON SOLUTION // O(N) TIME, O(1) SPACE</div>
+              <pre class="code-block mono"><span class="kw">def</span> <span class="fn">longest_subarray_at_most_k</span>(nums: list[int], k: int) -> int:
+    left = 0
+    curr_sum = 0
+    max_len = 0
+    
+    <span class="kw">for</span> right <span class="kw">in</span> range(len(nums)):
+        curr_sum += nums[right]  <span class="cm"># Expand window</span>
+        
+        <span class="kw">while</span> curr_sum &gt; k:      <span class="cm"># Shrink until valid</span>
+            curr_sum -= nums[left]
+            left += 1
+            
+        max_len = max(max_len, right - left + 1)
+        
+    <span class="kw">return</span> max_len</pre>
+            </div>
+            <div class="sub-card">
+              <h4 class="mono">WHY IS A WHILE INSIDE A FOR STILL O(N)?</h4>
+              <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5;">
+                A common beginner trap is seeing <code>while</code> nested inside <code>for</code> and assuming O(N²).
+              </p>
+              <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 0;">
+                Look at the pointer movement: <code>left</code> only ever moves forward (<code>left += 1</code>) and never resets to 0. Across the entire run of the algorithm, <code>right</code> moves N times and <code>left</code> moves at most N times → <strong>2N operations = O(N)</strong>.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div id="pane-productExceptSelf" class="tab-pane" style="margin-top: 1rem;">
+          <div class="grid-2">
+            <div>
+              <div class="mono" style="font-size: 0.8rem; color: var(--telemetry-cyan);">PYTHON SOLUTION // O(N) TIME, O(1) EXTRA SPACE</div>
+              <pre class="code-block mono"><span class="kw">def</span> <span class="fn">product_except_self</span>(nums: list[int]) -> list[int]:
+    n = len(nums)
+    res = [1] * n
+    
+    <span class="cm"># Pass 1: Store prefix products in res</span>
+    prefix = 1
+    <span class="kw">for</span> i <span class="kw">in</span> range(n):
+        res[i] = prefix
+        prefix *= nums[i]
+        
+    <span class="cm"># Pass 2: Multiply by suffix products on the fly</span>
+    suffix = 1
+    <span class="kw">for</span> i <span class="kw">in</span> range(n - 1, -1, -1):
+        res[i] *= suffix
+        suffix *= nums[i]
+        
+    <span class="kw">return</span> res</pre>
+            </div>
+            <div class="sub-card">
+              <h4 class="mono">FIRST-PRINCIPLES DECOMPOSITION</h4>
+              <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5;">
+                Division is forbidden (and fails on zeros anyway). What is the product of everything except index <code>i</code>?
+              </p>
+              <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 0;">
+                It is simply: <code>(Product of everything to the LEFT of i) × (Product of everything to the RIGHT of i)</code>. By sweeping left-to-right and then right-to-left, we build both halves in two linear passes.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PYTHON PITFALLS & WHAT TO WATCH OUT FOR -->
+      <section class="hud-panel">
+        <div class="eyebrow mono">EDGE CASES &amp; PYTHON TRAPS // WARNINGS</div>
+        <h2 style="margin: 0.25rem 0 0.75rem 0; font-size: 1.25rem;">What to Watch Out For in Python Interviews</h2>
+
+        <div class="grid-3">
+          <div class="sub-card crimson-accent">
+            <h4 class="mono">1. SHALLOW LIST MULTIPLICATION</h4>
+            <pre class="code-block crimson-border mono" style="font-size: 0.78rem;"><span class="cm"># WRONG: All rows share 1 reference!</span>
+grid = [[0] * 3] * 3
+grid[0][0] = 9  <span class="cm"># Mutates all 3 rows!</span>
+
+<span class="cm"># RIGHT: Distinct inner lists</span>
+grid = [[0] * 3 <span class="kw">for</span> _ <span class="kw">in</span> range(3)]</pre>
+            <p style="font-size: 0.82rem; color: var(--text-muted); margin: 0;">
+              <code>* 3</code> duplicates the pointer to the same inner list three times. Always use a list comprehension for 2D grids.
+            </p>
+          </div>
+
+          <div class="sub-card crimson-accent">
+            <h4 class="mono">2. MUTATING WHILE ITERATING</h4>
+            <pre class="code-block crimson-border mono" style="font-size: 0.78rem;"><span class="cm"># WRONG: Skips elements after removal</span>
+<span class="kw">for</span> x <span class="kw">in</span> nums:
+    <span class="kw">if</span> x % 2 == 0:
+        nums.remove(x)
+
+<span class="cm"># RIGHT: Build new or iterate backwards</span>
+nums = [x <span class="kw">for</span> x <span class="kw">in</span> nums <span class="kw">if</span> x % 2 != 0]</pre>
+            <p style="font-size: 0.82rem; color: var(--text-muted); margin: 0;">
+              Removing an item shifts subsequent items left, causing the internal iterator index to skip the next element.
+            </p>
+          </div>
+
+          <div class="sub-card crimson-accent">
+            <h4 class="mono">3. HIDDEN O(N) OPERATIONS</h4>
+            <pre class="code-block crimson-border mono" style="font-size: 0.78rem;"><span class="cm"># Hidden O(N) inside a loop = O(N^2)!</span>
+<span class="kw">for</span> i <span class="kw">in</span> range(len(nums)):
+    <span class="kw">if</span> target <span class="kw">in</span> nums[i+1:]: <span class="cm"># Slice + scan</span>
+        ...
+    nums.pop(0)              <span class="cm"># Full shift</span></pre>
+            <p style="font-size: 0.82rem; color: var(--text-muted); margin: 0;">
+              Use <code>collections.deque</code> if you need O(1) <code>popleft()</code>, and pass indices instead of slicing inside loops.
+            </p>
+          </div>
+        </div>
+
+        <div class="sub-card" style="margin-top: 1rem;">
+          <h4 class="mono">INTERVIEW EDGE-CASE CHECKLIST (VERIFY BEFORE CODING)</h4>
+          <ul style="margin: 0.4rem 0 0 1.2rem; color: var(--text-muted); font-size: 0.88rem; line-height: 1.6;">
+            <li><strong>Empty or Single-Element Input:</strong> Does your code crash on <code>nums = []</code> or <code>nums = [5]</code>?</li>
+            <li><strong>Negative Numbers &amp; Zeros:</strong> Sliding Window fails when negative numbers exist (shrinking the window might <em>increase</em> the sum). Switch to Prefix Sum + Hash Map.</li>
+            <li><strong>Duplicates:</strong> Are duplicates allowed? Can the same index be used twice in Two Sum?</li>
+            <li><strong>In-Place vs. New Array:</strong> If asked for O(1) extra space, overwrite from the back or use Two Pointers.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- INTERACTIVE WIDGET 3: PATTERN RECOGNITION & COMPLEXITY QUIZ -->
+      <section class="hud-panel">
+        <div class="eyebrow mono">INTERACTIVE DIAGNOSTIC // 03</div>
+        <h2 style="margin: 0.25rem 0 0.5rem 0; font-size: 1.25rem;">Interview Pattern Recognition Drill</h2>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem;">
+          Before writing a single line of code in an interview, identify the optimal pattern and spot complexity traps.
+        </p>
+
+        <div id="quizContainer"></div>
+      </section>
+
+    </main>
+  </div>
+
+  <footer class="mono">
+    <span>HOST: RASPBERRY PI HTTP SERVER</span>
+    <span>MODULE: DSA // LISTS &amp; ARRAYS</span>
+  </footer>
+
+  <!-- Shared Navigation & Telemetry -->
+  <script src="../../js/site-map.js" defer></script>
+  <script src="../../js/hud-core.js" defer></script>
+  <script defer>
+    // ==========================================
+    // 1. DYNAMIC ARRAY MEMORY SIMULATOR
+    // ==========================================
+    const memSim = (() => {
+      let data = [14, 27, 35];
+      let capacity = 4;
+      let nextVal = 42;
+      let shiftIndices = [];
+
+      function render(costText, logText, isWarn = false) {
+        const grid = document.getElementById('memGrid');
+        document.getElementById('memLen').textContent = data.length;
+        document.getElementById('memCap').textContent = capacity;
+        const costEl = document.getElementById('memCost');
+        costEl.textContent = costText;
+        costEl.style.color = isWarn ? 'var(--geass-crimson)' : 'var(--telemetry-cyan)';
+        document.getElementById('memLog').textContent = logText;
+
+        grid.innerHTML = '';
+        for (let i = 0; i < capacity; i++) {
+          const cell = document.createElement('div');
+          const isOccupied = i < data.length;
+          cell.className = 'mem-cell ' + (isOccupied ? 'active' : 'empty');
+          if (shiftIndices.includes(i)) {
+            cell.classList.add('highlight-shift');
+          }
+          const addr = '0x' + (0x1000 + i * 8).toString(16).toUpperCase();
+          cell.innerHTML = `
+            <span class="mem-addr">${addr}</span>
+            <span class="mem-val">${isOccupied ? data[i] : 'NULL'}</span>
+            <span class="mem-idx">[${i}]</span>
+          `;
+          grid.appendChild(cell);
+        }
+      }
+
+      return {
+        append() {
+          shiftIndices = [];
+          if (data.length === capacity) {
+            capacity *= 2;
+            data.push(nextVal++);
+            shiftIndices = data.map((_, idx) => idx);
+            render(
+              'O(N) Resize',
+              `Capacity full! Allocated new block of size ${capacity}, copied ${data.length - 1} pointers, appended ${data[data.length - 1]}.`,
+              true
+            );
+          } else {
+            data.push(nextVal++);
+            shiftIndices = [data.length - 1];
+            render(
+              'O(1)',
+              `Wrote pointer for ${data[data.length - 1]} directly into pre-allocated slot [${data.length - 1}]. Zero shifts.`
+            );
+          }
+        },
+        popEnd() {
+          if (data.length === 0) return;
+          const removed = data.pop();
+          shiftIndices = [data.length];
+          render('O(1)', `Decremented length pointer and cleared tail slot [${data.length}] (value ${removed}).`);
+        },
+        insertFront() {
+          let resized = false;
+          if (data.length === capacity) {
+            capacity *= 2;
+            resized = true;
+          }
+          data.unshift(nextVal++);
+          shiftIndices = data.map((_, idx) => idx);
+          render(
+            'O(N)',
+            `${resized ? 'Resized + ' : ''}Shifted all ${data.length - 1} existing pointers right by 1 slot to make room at [0] for ${data[0]}.`,
+            true
+          );
+        },
+        popFront() {
+          if (data.length === 0) return;
+          const removed = data.shift();
+          shiftIndices = data.map((_, idx) => idx);
+          render(
+            'O(N)',
+            `Removed ${removed} at [0] and shifted all ${data.length} remaining pointers left by 1 slot to close the gap.`,
+            true
+          );
+        },
+        reset() {
+          data = [14, 27, 35];
+          capacity = 4;
+          nextVal = 42;
+          shiftIndices = [];
+          render('O(1)', 'Reset to contiguous block at 0x1000 with length 3 and capacity 4.');
+        }
+      };
+    })();
+
+    // ==========================================
+    // 2. STEP-BY-STEP ALGORITHM TRACER
+    // ==========================================
+    const tracer = (() => {
+      const problems = {
+        twoSumSorted: {
+          header: 'INPUT: nums = [2, 3, 5, 8, 11, 15], target = 13 | GOAL: Find indices summing to 13',
+          arr: [2, 3, 5, 8, 11, 15],
+          steps: [
+            { left: 0, right: 5, window: [], msg: 'Init: left = 0 (val 2), right = 5 (val 15). Sum = 2 + 15 = 17 > 13. Too large, move right inward.' },
+            { left: 0, right: 4, window: [], msg: 'Step 1: left = 0 (val 2), right = 4 (val 11). Sum = 2 + 11 = 13 == target! Match found at [0, 4].' }
+          ]
+        },
+        slidingWindow: {
+          header: 'INPUT: nums = [3, 1, 2, 7, 4, 2], K = 8 | GOAL: Longest contiguous subarray with sum <= 8',
+          arr: [3, 1, 2, 7, 4, 2],
+          steps: [
+            { left: 0, right: 0, window: [0], msg: 'Expand right=0: window=[3], sum=3 <= 8. Valid! max_len = 1.' },
+            { left: 0, right: 1, window: [0, 1], msg: 'Expand right=1: window=[3, 1], sum=4 <= 8. Valid! max_len = 2.' },
+            { left: 0, right: 2, window: [0, 1, 2], msg: 'Expand right=2: window=[3, 1, 2], sum=6 <= 8. Valid! max_len = 3.' },
+            { left: 0, right: 3, window: [0, 1, 2, 3], msg: 'Expand right=3: window=[3, 1, 2, 7], sum=13 > 8! Constraint broken -> must shrink from left.' },
+            { left: 3, right: 3, window: [3], msg: 'Shrank left past 3, 1, 2 -> left=3. Window=[7], sum=7 <= 8. Valid! max_len remains 3.' },
+            { left: 3, right: 4, window: [3, 4], msg: 'Expand right=4: window=[7, 4], sum=11 > 8! Shrink left=3 -> left=4. Window=[4], sum=4 <= 8.' },
+            { left: 4, right: 5, window: [4, 5], msg: 'Expand right=5: window=[4, 2], sum=6 <= 8. End of array. Final max_len = 3.' }
+          ]
+        },
+        productExceptSelf: {
+          header: 'INPUT: nums = [1, 2, 3, 4] | GOAL: Output product of all elements except nums[i]',
+          arr: [1, 2, 3, 4],
+          steps: [
+            { left: 0, right: -1, window: [0], msg: 'Pass 1 (Prefix): i=0 -> res=[1, _, _, _], running prefix becomes 1*1 = 1.' },
+            { left: 1, right: -1, window: [0, 1], msg: 'Pass 1 (Prefix): i=1 -> res=[1, 1, _, _], running prefix becomes 1*2 = 2.' },
+            { left: 2, right: -1, window: [0, 1, 2], msg: 'Pass 1 (Prefix): i=2 -> res=[1, 1, 2, _], running prefix becomes 2*3 = 6.' },
+            { left: 3, right: -1, window: [0, 1, 2, 3], msg: 'Pass 1 (Prefix): i=3 -> res=[1, 1, 2, 6]. Left products complete!' },
+            { left: -1, right: 3, window: [3], msg: 'Pass 2 (Suffix): i=3 -> res[3] *= 1 => 6. Running suffix becomes 1*4 = 4.' },
+            { left: -1, right: 2, window: [2, 3], msg: 'Pass 2 (Suffix): i=2 -> res[2] *= 4 => 8. Running suffix becomes 4*3 = 12.' },
+            { left: -1, right: 1, window: [1, 2, 3], msg: 'Pass 2 (Suffix): i=1 -> res[1] *= 12 => 12. Running suffix becomes 12*2 = 24.' },
+            { left: -1, right: 0, window: [0, 1, 2, 3], msg: 'Pass 2 (Suffix): i=0 -> res[0] *= 24 => 24. Final Answer: [24, 12, 8, 6].' }
+          ]
+        }
+      };
+
+      let currentKey = 'twoSumSorted';
+      let stepIdx = 0;
+
+      function render() {
+        const prob = problems[currentKey];
+        const step = prob.steps[stepIdx];
+        document.getElementById('tracerProblemHeader').textContent = prob.header;
+        document.getElementById('tracerStepLabel').textContent = `STEP ${stepIdx + 1} / ${prob.steps.length}`;
+        document.getElementById('tracerLog').textContent = step.msg;
+
+        const track = document.getElementById('tracerTrack');
+        track.innerHTML = '';
+
+        prob.arr.forEach((val, idx) => {
+          const node = document.createElement('div');
+          node.className = 'track-node';
+          if (step.window.includes(idx)) node.classList.add('in-window');
+
+          const isL = step.left === idx;
+          const isR = step.right === idx;
+
+          if (isL && isR) {
+            node.classList.add('ptr-both');
+            node.innerHTML += `<span class="ptr-badge right">L,R</span>`;
+          } else if (isL) {
+            node.classList.add('ptr-left');
+            node.innerHTML += `<span class="ptr-badge left">L</span>`;
+          } else if (isR) {
+            node.classList.add('ptr-right');
+            node.innerHTML += `<span class="ptr-badge right">R</span>`;
+          }
+
+          node.innerHTML += `
+            <span class="mem-val">${val}</span>
+            <span class="mem-idx">[${idx}]</span>
+          `;
+          track.appendChild(node);
+        });
+      }
+
+      return {
+        selectProblem(key, btnEl) {
+          currentKey = key;
+          stepIdx = 0;
+          document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+          btnEl.classList.add('active');
+          document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+          document.getElementById('pane-' + key).classList.add('active');
+          render();
+        },
+        nextStep() {
+          const max = problems[currentKey].steps.length - 1;
+          if (stepIdx < max) {
+            stepIdx++;
+            render();
+          }
+        },
+        prevStep() {
+          if (stepIdx > 0) {
+            stepIdx--;
+            render();
+          }
+        },
+        reset() {
+          stepIdx = 0;
+          render();
+        }
+      };
+    })();
+
+    // ==========================================
+    // 3. INTERVIEW PATTERN QUIZ
+    // ==========================================
+    const quizData = [
+      {
+        q: 'Q1: Given an array of integers (which CAN include negative numbers) and an integer K, find the total number of contiguous subarrays whose sum equals K. Which pattern applies?',
+        options: [
+          'Sliding Window (expand right, shrink left when sum > K)',
+          'Prefix Sum + Hash Map storing counts of seen prefix sums',
+          'Two Pointers starting from both ends'
+        ],
+        correct: 1,
+        explanation: 'Correct! Because negative numbers are present, shrinking a sliding window is not guaranteed to decrease the sum. Storing prefix_sum frequencies in a Python dict solves this in O(N) time.'
+      },
+      {
+        q: 'Q2: What is the time complexity of: `for i in range(n): arr.insert(0, i)` in Python?',
+        options: [
+          'O(N) because insert() is a built-in C function',
+          'O(N log N) due to dynamic array resizing',
+          'O(N²) because each insert(0, i) shifts all existing elements right'
+        ],
+        correct: 2,
+        explanation: 'Correct! Even though list.insert is implemented in C, shifting i elements on every iteration sums to 1 + 2 + ... + (N-1) = O(N²). Use collections.deque.appendleft() for O(1).'
+      },
+      {
+        q: 'Q3: You are given an unsorted array of N integers and asked to find any two numbers that add up to Target. What is the optimal time and space complexity?',
+        options: [
+          'O(N) Time, O(N) Space using a Hash Map (dict)',
+          'O(N) Time, O(1) Space using Converging Two Pointers',
+          'O(N log N) Time, O(N) Space using Prefix Sums'
+        ],
+        correct: 0,
+        explanation: 'Correct! Two Pointers requires a sorted array (sorting takes O(N log N)). Since the array is unsorted, a single pass storing {value: index} in a dict achieves O(N) time.'
+      }
+    ];
+
+    function initQuiz() {
+      const container = document.getElementById('quizContainer');
+      quizData.forEach((item, qIdx) => {
+        const div = document.createElement('div');
+        div.className = 'quiz-item';
+        div.innerHTML = `<div class="mono" style="font-size: 0.9rem; color: var(--text-main);">${item.q}</div>`;
+
+        const optsDiv = document.createElement('div');
+        optsDiv.className = 'quiz-options';
+
+        const fbDiv = document.createElement('div');
+        fbDiv.className = 'quiz-feedback mono';
+        fbDiv.textContent = item.explanation;
+
+        item.options.forEach((optText, oIdx) => {
+          const btn = document.createElement('button');
+          btn.className = 'quiz-opt mono';
+          btn.textContent = optText;
+          btn.onclick = () => {
+            optsDiv.querySelectorAll('.quiz-opt').forEach(b => b.classList.remove('correct', 'wrong'));
+            btn.classList.add(oIdx === item.correct ? 'correct' : 'wrong');
+            fbDiv.style.display = 'block';
+            fbDiv.style.color = oIdx === item.correct ? 'var(--telemetry-cyan)' : 'var(--geass-crimson)';
+          };
+          optsDiv.appendChild(btn);
+        });
+
+        div.appendChild(optsDiv);
+        div.appendChild(fbDiv);
+        container.appendChild(div);
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      memSim.reset();
+      tracer.reset();
+      initQuiz();
+    });
+  </script>
+</body>
+</html>

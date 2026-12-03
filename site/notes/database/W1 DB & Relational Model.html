@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>W1 Db & Relational Model // PI-NODE</title>
+  <meta name="description" content="Obsidian study note: W1 Db & Relational Model" />
+  <meta name="hud-tag" content="OBSIDIAN" />
+  <link rel="stylesheet" href="../../css/theme.css" />
+  <style>
+    .note-body h1, .note-body h2, .note-body h3 { color: var(--telemetry-cyan); margin: 1.4rem 0 0.6rem; }
+    .note-body p, .note-body li { color: var(--text-main); line-height: 1.7; margin-bottom: 0.75rem; }
+    .note-body ul, .note-body ol { padding-left: 1.5rem; }
+    .note-body code { background: rgba(0, 229, 255, 0.1); padding: 0.15rem 0.4rem; color: var(--telemetry-cyan); }
+    .note-body pre { background: #080A0F; border: 1px solid var(--border-dim); padding: 1rem; overflow-x: auto; margin: 1rem 0; }
+    .note-body blockquote { border-left: 3px solid var(--geass-crimson); padding-left: 1rem; color: var(--text-muted); }
+  </style>
+</head>
+<body data-root="../../">
+  <div class="hud-wrapper">
+    <header class="hud-panel top-bar mono">
+      <div class="sys-id"><span class="pulse-beacon"></span><span>FRAME_OS // OBSIDIAN_LOG</span></div>
+      <div class="telemetry-metrics"><span id="clockReadout">SYS_TIME: 00:00:00</span></div>
+    </header>
+    <article class="hud-panel note-body">
+      <div class="eyebrow mono">// MODULE: DATABASE</div>
+      <hr />
+<p>title: W1 DB &amp; Relational Model
+tags:
+  - ACID</p>
+<hr />
+<p>![[DB W1.svg]]</p>
+<h1>Database</h1>
+<p>An organized collection of information</p>
+<ul>
+<li>Database Management System (DBMS)<ul>
+<li>Software package designed to store and manage database</li>
+<li>Provides data processing environment that is both convenient and efficient to use</li>
+<li>Address all complications in data management</li>
+<li>Basic Operations: Create, Read, Update, Delete (CRUD)</li>
+</ul>
+</li>
+</ul>
+<h2>Why DBMS</h2>
+<p>![[Pasted image 20260902081000.png]]</p>
+<h2>DBMS Data Abstraction</h2>
+<p><strong>View</strong> Level (External) For users, developers
+- User performs queries and operations, often in a software</p>
+<p><strong>Logical</strong> Level (Conceptual) For Developers, DB admin
+- Communication protocol, define the abstracted structure (How data pieces relate to one another)</p>
+<p><strong>Physical</strong> Level (Internal) For DB Admin
+- How data stored in disk, memory, cache, etc..</p>
+<blockquote>
+<p>Data is relatively isolated in different levels -&gt; Data independence</p>
+</blockquote>
+<h2>DBMS Data Independence</h2>
+<h3>Physical Independence</h3>
+<p>Change the physical characteristics without affecting the conceptual level
+- Modify the physical schema
+- Data is stored on disk or magnetic tapes
+- Changes to compression techniques or hashing algorithms</p>
+<h3>Logical Independence</h3>
+<p>Change the logic structure of the data without affecting the other layers of the database
+- Add/Modify/Delete a new attribute, entity or relationship is possible without a rewrite of existing application programs
+- Merging 2 records into 1
+- Breaking an existing record into 2 or more records</p>
+<h1>DBMS Architecture</h1>
+<p>![[Pasted image 20260902081559.png]]</p>
+<h1>Relational DB standard in transaction: ACID</h1>
+<h1>ACID</h1>
+<h2>Atomicity</h2>
+<ul>
+<li>The entire transaction takes place at once or not at all</li>
+</ul>
+<h2>Consistency</h2>
+<ul>
+<li>Database must be consistent before and after transaction</li>
+</ul>
+<h2>Isolation</h2>
+<ul>
+<li>Multiple transactions occur independently without interference</li>
+</ul>
+<h2>Durability</h2>
+<ul>
+<li>Once a transaction is committed, considered permanent, even when there is a system failure</li>
+</ul>
+<h1>Relational Data Model</h1>
+<ul>
+<li>A collection of relations, each has a unique name</li>
+<li>Relation (A table with rows and columns)<ul>
+<li>Each row in the table specifies a relationship between the values in that row </li>
+<li>Simple data representation</li>
+<li>Easy query, expressing what you want</li>
+</ul>
+</li>
+<li>Relations are unordered<ul>
+<li>Allows optimized storage</li>
+</ul>
+</li>
+</ul>
+<h2>Relational Schema</h2>
+<ul>
+<li>Every relation has a schema<ul>
+<li>Specifies the type of information for relations (Attribute name, domain)</li>
+<li>Different relations can share the same schema</li>
+</ul>
+</li>
+<li>Relation schema includes<ul>
+<li>Set of attributes</li>
+<li>Domain of each attribute</li>
+</ul>
+</li>
+<li>Notation: r(R) the schema of r is R<ul>
+<li>STUDENT(sid, sname, saddress)<ul>
+<li>r: STUDENT</li>
+<li>R: (sid, sname, saddress)</li>
+</ul>
+</li>
+<li>Domains are not stated explicitly in this notation</li>
+</ul>
+</li>
+</ul>
+<h2>Domain: NULL</h2>
+<ul>
+<li>What NULL is<ul>
+<li>A member of every domain: the value is unknown or not applicable</li>
+<li>Comparing <strong>ANYTHING</strong> with NULL yields UNKNOWN, not true or false</li>
+</ul>
+</li>
+<li>Common traps<ul>
+<li>WHERE age = NULL never matches a row (use IS NULL / IS NOT NULL)</li>
+<li>A WHERE clause keeps a row only if it is TRUE, so UNKNOWN rows are dropped</li>
+<li>COUNT(age) skips NULLs, COUNT(*) does not </li>
+<li>Arithmetic with NULL is NULL (Salary + bonus is NULL if bonus is unknown)</li>
+</ul>
+</li>
+</ul>
+<h2>Avoid Duplication (Keys)</h2>
+<ul>
+<li>Keys are used to distinguish individual tuples</li>
+<li>
+<p>A certain minimal subset of relation attributes uniquely identifies a tuple</p>
+<ul>
+<li>Keys define the meaning of the relation</li>
+<li>All relations have a key, some may have multiple keys</li>
+<li>Unique: 2 distinct tuples <strong>CANNOT</strong> have same values in all key attributes</li>
+</ul>
+</li>
+<li>
+<p><strong>Superkey</strong>: Set of attribute within a table that <strong>CAN</strong> uniquely identify each record</p>
+<ul>
+<li>Not all superkeys are equally useful</li>
+</ul>
+</li>
+<li><strong>Candidate Key</strong>: Minimal set of fields which can uniquely identify each record<ul>
+<li>There can be more than 1 candidate key</li>
+</ul>
+</li>
+<li><strong>Primary Key</strong>: Candidate key that is most appropriate to become the main key<ul>
+<li>How to indicate Primary Key? (Underline it)
+STUDENT(<u>sid</u>, sname, saddress, sphone)
+![[Pasted image 20260902082833.png]]</li>
+</ul>
+</li>
+</ul>
+<h2>Foreign Key</h2>
+<ul>
+<li>To link data among relations/tables<ul>
+<li>Foreign key is the primary key of the other relations</li>
+<li>Referencing relation and referenced relation, Like a pointer</li>
+</ul>
+</li>
+</ul>
+<h3>Example</h3>
+<p>sid is a foreign key referring to STUDENT:
+![[Pasted image 20260902082945.png]]</p>
+<h1>Stages of Database Design</h1>
+<h2>Requirement Analysis</h2>
+<blockquote>
+<p>[!Interviews reveal]
+A student enrolls in many modules, each module caps at 40 seats, and 8000 students hit the system in 1 enrolment week.</p>
+</blockquote>
+<h2>Conceptual Database Design</h2>
+<blockquote>
+<p>[!ER Diagram]
+STUDENT -&gt; Enrolls -&gt; MODULE
+as an M:N relationship, with Grade as an attribute of the relationship itself.
+![[Pasted image 20260902083202.png]]</p>
+</blockquote>
+<h2>Logical Database Design</h2>
+<blockquote>
+<p>[!Map ER to relations]
+Student(matricid, name, programme),
+Module(code, title, lecturer, lecturerOffice),
+Enrolls(matricid, code, grade)</p>
+</blockquote>
+<h2>Refine the Schemas</h2>
+<blockquote>
+<p>[!IMPORTANT]
+Analyze -&gt; identify potential problem -&gt; refine
+- Module(code, title, lecturer, lectuererOffice)
+- It has a transitive dependency
+- Decompose:
+- Module(code, title, lecturerId) -&gt; lectuererId is now a foriegn key
+- Lecturer(lecturerId, name, office)</p>
+</blockquote>
+<h2>Physical Database Design</h2>
+<blockquote>
+<p>[!Make the common queries fast]
+Enrolls(matricid, code, grade)
+Students tap "Show my Modules" all day. Without help, the database reads every row in Enrolls to find 1 student's
+An index on the 'matricid' jumps straight to them, like a book index instead of reading every page.</p>
+</blockquote>
+<h2>Application and Security Design</h2>
+<blockquote>
+<p>[!Security First]
+A student SELECTs only their own row via a view;
+Only the registrar is GRANTED update on grade;
+Enrolment runs in a serialisable transaction.</p>
+</blockquote>
+    </article>
+  </div>
+  <footer class="mono"><span>SOURCE: OBSIDIAN VAULT</span><span>SYNCED TO PI-NODE</span></footer>
+  <script src="../../js/site-map.js" defer></script>
+  <script src="../../js/hud-core.js" defer></script>
+</body>
+</html>
